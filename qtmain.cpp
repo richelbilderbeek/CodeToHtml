@@ -30,25 +30,17 @@ int main(int argc, char *argv[])
   //std::signal(SIGABRT,OnAbort);
 
   QApplication a(argc, argv);
-  try
-  {
-    #ifndef _WIN32
-    assert(ribi::c2h::IsTidyInstalled() && "I really want to be sure that tidy is installed");
-    #endif
+  #ifndef _WIN32
+  assert(ribi::c2h::IsTidyInstalled() && "I really want to be sure that tidy is installed");
+  #endif
 
-    #ifndef NDEBUG
-    ribi::fileio::FileIo();
-    assert( ribi::fileio::FileIo().IsRegularFile(argv[0]));
-    assert(!ribi::fileio::FileIo().IsFolder(argv[0]));
-    #endif
+  #ifndef NDEBUG
+  ribi::fileio::FileIo();
+  assert( ribi::fileio::FileIo().IsRegularFile(argv[0]));
+  assert(!ribi::fileio::FileIo().IsFolder(argv[0]));
+  #endif
 
-    ribi::c2h::QtCodeToHtmlMenuDialog w;
-    w.show();
-    return a.exec();
-  }
-  catch (std::exception& e)
-  {
-    std::cerr << "Exception thrown: " << e.what() << std::endl;
-    return 1;
-  }
+  ribi::c2h::QtCodeToHtmlMenuDialog w;
+  w.show();
+  return a.exec();
 }

@@ -66,6 +66,8 @@ std::vector<std::string> ribi::c2h::File::CreateHtml(
   if (filename == "Licence.txt" || filename == "License.txt") return v;
 
   //Add heading
+  assert(file_type != FileType::license_txt);
+  assert(file_type != FileType::n_types);
   switch(file_type)
   {
     case FileType::cpp:
@@ -81,12 +83,10 @@ std::vector<std::string> ribi::c2h::File::CreateHtml(
     case FileType::py:
     case FileType::sh:
     case FileType::txt:
+    case FileType::license_txt:
+    case FileType::n_types:
       v.push_back("<h2>" + filename + "</h2>");
     break;
-    case FileType::license_txt:
-      assert(false);
-    case FileType::n_types:
-      assert(false);
   }
 
   //Add end of heading

@@ -66,15 +66,11 @@ std::vector<std::string> ribi::c2h::QtCodeToHtmlMainDialog::EditToVector(
 
   const QTextDocument * const doc = edit->document();
   if (!doc) return v;
-  const int n_lines = doc->lineCount();
+  //A block is a line of text, a long line may be shown as multiple lines
+  const int n_lines = doc->blockCount();
   for (int i=0; i!=n_lines; ++i)
   {
     const QTextBlock block = doc->findBlockByNumber(i);
-    if (!block.isValid())
-    {
-      qWarning() << "block #" << i << " is not valid and is skipped...";
-      continue;
-    }
     assert(block.isValid());
     const QString line = block.text();
     v.push_back(line.toStdString());

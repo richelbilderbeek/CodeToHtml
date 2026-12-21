@@ -34,17 +34,13 @@ namespace Version
 ///From http://www.richelbilderbeek.nl/CppGetBoostVersion.htm
 std::string GetBoostVersion() noexcept;
 
-#ifndef _WIN32
 ///GetLubuntuVersion returns the version number of the Lubuntu distribution currently installed.
 ///From http://www.richelbilderbeek.nl/CppGetLubuntuVersion.htm
 std::string GetLubuntuVersion() noexcept;
-#endif
 
-#ifndef _WIN32
 ///GetLubuntuVersionCodename returns the codename of the Lubuntu distribution currently installed.
 ///From http://www.richelbilderbeek.nl/CppGetLubuntuVersionCodename.htm
 std::string GetLubuntuVersionCodename() noexcept;
-#endif
 
 ///GetGccVersion returns the version number of GCC currently installed.
 ///From http://www.richelbilderbeek.nl/CppGetGccVersion.htm
@@ -54,27 +50,21 @@ std::string GetGccVersion() noexcept;
 ///From http://www.richelbilderbeek.nl/CppGetQtVersion.htm
 std::string GetQtVersion() noexcept;
 
-#ifndef _WIN32
 ///GetQtCreatorVersion returns the version Qt Creator currently installed.
 ///From http://www.richelbilderbeek.nl/CppGetQtCreatorVersion.htm
 std::string GetQtCreatorVersion() noexcept;
-#endif
 
 ///GetStlVersion returns the version number of the GCC STL currently installed.
 ///From http://www.richelbilderbeek.nl/CppGetStlVersion.htm
 std::string GetStlVersion() noexcept;
 
-#ifndef _WIN32
 ///GetUbuntuVersion returns the version number of the Ubuntu distribution currently installed.
 ///From http://www.richelbilderbeek.nl/CppGetUbuntuVersion.htm
 std::string GetUbuntuVersion() noexcept;
-#endif
 
-#ifndef _WIN32
 ///GetUbuntuVersionCodename returns the codename of the Ubuntu distribution currently installed.
 ///From http://www.richelbilderbeek.nl/CppGetUbuntuVersionCodename.htm
 std::string GetUbuntuVersionCodename() noexcept;
-#endif
 
 ///GetVirtualBoxVersion returns the version of the currently installed VirtualBox
 ///From http://www.richelbilderbeek.nl/CppGetVirtualBoxVersion.htm
@@ -87,6 +77,23 @@ std::string GetWineVersion() noexcept;
 ///GetWtVersion returns the version of the currently installed Wt library
 ///From http://www.richelbilderbeek.nl/CppGetWtVersion.htm
 std::string GetWtVersion() noexcept;
+
+///Run a command, return its output (both standard output and standard error).
+///Returns an empty collection if the command fails
+std::vector<std::string> RunCommand(const std::string& command) noexcept;
+
+///Get the value of a key, from lines like 'DISTRIB_RELEASE=20.04',
+///returns 'unknown' if the key is absent
+std::string GetKeyValue(const std::vector<std::string>& lines, const std::string& key) noexcept;
+
+///Get the first word of the first line, returns 'unknown' if there is none
+std::string GetFirstWord(const std::vector<std::string>& lines) noexcept;
+
+///Get the Qt Creator version from the output of 'qtcreator -version'
+std::string GetQtCreatorVersion(const std::vector<std::string>& lines) noexcept;
+
+///Get the Wine version from the output of 'wine --version'
+std::string GetWineVersion(const std::vector<std::string>& lines) noexcept;
 }
 
 } //~namespace c2h

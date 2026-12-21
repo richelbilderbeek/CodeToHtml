@@ -109,11 +109,12 @@ std::string ribi::c2h::FileTypes::FileTypeToStr(const FileType t) const noexcept
     case FileType::pro: return "pro";
     case FileType::py: return "py";
     case FileType::sh: return "sh";
-    case FileType::txt: return "txt";
+    case FileType::txt:
     case FileType::n_types:
-      assert(false);
+      break;
   }
-  assert(false);
+  assert(t == FileType::txt);
+  return "txt";
 }
 
 std::vector<ribi::c2h::FileType> ribi::c2h::FileTypes::GetAllFileTypes() const noexcept
@@ -132,7 +133,7 @@ std::vector<ribi::c2h::FileType> ribi::c2h::FileTypes::GetAllFileTypes() const n
   return v;
 }
 
-ribi::c2h::FileType ribi::c2h::FileTypes::StrToFileType(const std::string& s) const noexcept
+ribi::c2h::FileType ribi::c2h::FileTypes::StrToFileType(const std::string& s) const
 {
   if (s == "cpp") return FileType::cpp;
   if (s == "license_txt") return FileType::license_txt;
@@ -142,9 +143,5 @@ ribi::c2h::FileType ribi::c2h::FileTypes::StrToFileType(const std::string& s) co
   if (s == "py") return FileType::py;
   if (s == "sh") return FileType::sh;
   if (s == "txt") return FileType::txt;
-  if (s == "n_types")
-  {
-    assert(false);
-  }
-  assert(false);
+  throw std::logic_error("Invalid string for a file type: '" + s + "'");
 }

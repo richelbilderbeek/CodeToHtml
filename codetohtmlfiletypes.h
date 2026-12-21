@@ -40,7 +40,8 @@ struct FileTypes
 
   std::string FileTypeToStr(const FileType t) const noexcept;
   std::vector<FileType> GetAllFileTypes() const noexcept;
-  FileType StrToFileType(const std::string& s) const noexcept;
+  ///Throws std::logic_error if the string is not a file type
+  FileType StrToFileType(const std::string& s) const;
 };
 
 } //~namespace ribi

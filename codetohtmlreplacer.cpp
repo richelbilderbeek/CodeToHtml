@@ -89,6 +89,9 @@ std::vector<std::string> ribi::c2h::Replacer::ToHtml(
   const FileType file_type
   ) noexcept
 {
+  assert(file_type != FileType::png && "Cannot convert an image to HTML");
+  assert(file_type != FileType::license_txt);
+  assert(file_type != FileType::n_types);
   std::function<const Replacements&()> get_replacements;
   switch (file_type)
   {
@@ -102,14 +105,11 @@ std::vector<std::string> ribi::c2h::Replacer::ToHtml(
       break;
     case FileType::pri:
     case FileType::pro:
+    case FileType::png:
+    case FileType::license_txt:
+    case FileType::n_types:
       get_replacements = &ribi::c2h::Replacer::GetReplacementsPro;
       break;
-    case FileType::png:
-      assert(false);
-    case FileType::license_txt:
-      assert(false);
-    case FileType::n_types:
-      assert(false);
   }
 
   std::vector<std::string> v { text };

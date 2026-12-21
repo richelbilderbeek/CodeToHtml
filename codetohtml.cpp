@@ -44,23 +44,17 @@ bool ribi::c2h::IsCleanHtml(const std::vector<std::string>& html)
     std::copy(html.begin(),html.end(),std::ostream_iterator<std::string>(f,"\n"));
   }
   //Start tidy, creates output file
+  int error = 0;
   {
     assert(ribi::fileio::FileIo().IsRegularFile(temp_filename));
     const std::string command = "tidy -q -e -f " + temp_filename_tidy + " " + temp_filename;
-    const int error = std::system(command.c_str());
-    if (error) return false;
+    error = std::system(command.c_str());
   }
   const auto v = ribi::fileio::FileIo().FileToVector(temp_filename_tidy);
-  if (v.size() > 1)
-  {
-    std::cerr << "Errors found by Tidy, check the following files:";
-    std::cerr << temp_filename;
-    std::cerr << temp_filename_tidy;
-    return false;
-  }
   fileio::FileIo().DeleteFile(temp_filename.c_str());
   fileio::FileIo().DeleteFile(temp_filename_tidy.c_str());
-  return true;
+  //Tidy reports errors by its error code and by writing these to its output file
+  return !error && v.size() <= 1;
 }
 #endif
 

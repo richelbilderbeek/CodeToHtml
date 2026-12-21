@@ -68,12 +68,15 @@ std::vector<std::string> ribi::c2h::Dialog::SnippetToHtml(
   const std::vector<std::string>& code,
   const SnippetType snippet_type) const noexcept
 {
+  assert(snippet_type != SnippetType::n_snippets);
   FileType file_type = FileType::txt;
   switch (snippet_type)
   {
     case SnippetType::cpp : file_type = FileType::cpp; break;
-    case SnippetType::text: file_type = FileType::txt; break;
-    case SnippetType::n_snippets: assert(false);
+    case SnippetType::text:
+    case SnippetType::n_snippets:
+      file_type = FileType::txt;
+      break;
   }
   //Convert to HTML, no <code> nor <br/> added yet
   const auto v = Replacer().ToHtml(code,file_type);
@@ -183,9 +186,10 @@ std::vector<std::string> ribi::c2h::Dialog::FolderToHtml(
     case FolderType::pro:
       return ProFolderToHtml(foldername);
     case FolderType::txt:
-      return TextFolderToHtml(foldername);
+      break;
   }
-  assert(false);
+  assert(folder_type == FolderType::txt);
+  return TextFolderToHtml(foldername);
 }
 
 std::vector<std::string> ribi::c2h::Dialog::GetProFilesInFolder(
@@ -301,31 +305,10 @@ std::vector<std::string> ribi::c2h::Dialog::TextFolderToHtml(
   }
   //Body
   {
-    const std::vector<std::string> files_no_path {
+    //The files are with their path
+    std::vector<std::string> files {
       fileio::FileIo().GetFilesInFolderRecursive(foldername)
     };
-    std::vector<std::string> files;
-    std::transform(
-      files_no_path.begin(),
-      files_no_path.end(),
-      std::back_inserter(files),
-      [foldername](const std::string& s)
-      {
-        //If the path is already complete, return it
-        if (ribi::fileio::FileIo().IsRegularFile(s))
-        {
-          return s;
-        }
-        //Prepend the folder name
-        const std::string t {
-          foldername
-          + ribi::fileio::FileIo().GetPathSeperator()
-          + s
-        };
-        assert(ribi::fileio::FileIo().IsRegularFile(t));
-        return t;
-      }
-    );
     files = FilterFiles(files); //Fix #196
     #ifndef NDEBUG
     for (const std::string& file: files)

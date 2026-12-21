@@ -135,10 +135,6 @@ std::vector<std::string> ribi::c2h::TechInfo::ToHtml() const
     {
       v.push_back("  <li><img src=\"PicDesktop.png\" alt=\"Desktop\"/> <a href=\"CppDesktopApplication.htm\">Desktop application</a></li>");
     }
-    if (m_application_types.count(TechInfo::ApplicationType::mobile))
-    {
-      v.push_back("  <li><img src=\"PicMobile.png\" alt=\"Mobile\"/> <a href=\"CppMobileApplication.htm\">Mobile application</a></li>");
-    }
     if (m_application_types.count(TechInfo::ApplicationType::web))
     {
       v.push_back("  <li><img src=\"PicWeb.png\" alt=\"Web\"/> <a href=\"CppWebApplication.htm\">Web application</a></li>");
@@ -150,56 +146,12 @@ std::vector<std::string> ribi::c2h::TechInfo::ToHtml() const
   {
     v.push_back("<p><a href=\"CppOs.htm\">Operating system(s) or programming environment(s)</a></p>");
     v.push_back("<ul>");
-    if (m_operating_systems.count(TechInfo::OperatingSystem::android))
-    {
-      v.push_back("  <li><img src=\"PicAndroid.png\" alt=\"Android\"/> <a href=\"CppAndroid.htm\">Android</a></li>");
-    }
-    if (m_operating_systems.count(TechInfo::OperatingSystem::cygwin))
-    {
-      v.push_back("  <li><img src=\"PicCygwin.png\" alt=\"Cygwin\"/> <a href=\"CppCygwin.htm\">Cygwin</a> 1.7.7</li>");
-    }
     #ifndef _WIN32
     if (m_operating_systems.count(TechInfo::OperatingSystem::lubuntu))
     {
       v.push_back("  <li><img src=\"PicLubuntu.png\" alt=\"Lubuntu\"/> <a href=\"CppLubuntu.htm\">Lubuntu</a> "+ Version::GetLubuntuVersion()+" ("+Version::GetLubuntuVersionCodename()+")</li>");
     }
     #endif
-    if (m_operating_systems.count(TechInfo::OperatingSystem::maemo))
-    {
-      v.push_back("  <li><img src=\"PicMaemo.png\" alt=\"Maemo\"/> <a href=\"CppMaemo.htm\">Maemo</a></li>");
-    }
-    if (m_operating_systems.count(TechInfo::OperatingSystem::nds))
-    {
-      v.push_back("  <li><img src=\"PicNds.png\" alt=\"NDS\"/> <a href=\"CppNds.htm\">NDS</a></li>");
-    }
-    if (m_operating_systems.count(TechInfo::OperatingSystem::raspbian))
-    {
-      v.push_back("  <li><img src=\"PicRaspbian.png\" alt=\"Raspbian\"/> <a href=\"CppRaspbian.htm\">Raspbian</a></li>");
-    }
-    if (m_operating_systems.count(TechInfo::OperatingSystem::symbian))
-    {
-      v.push_back("  <li><img src=\"PicSymbian.png\" alt=\"Symbian\"/> <a href=\"CppSymbian.htm\">Symbian</a></li>");
-    }
-    #ifndef _WIN32
-    if (m_operating_systems.count(TechInfo::OperatingSystem::ubuntu))
-    {
-      v.push_back("  <li><img src=\"PicUbuntu.png\" alt=\"Ubuntu\"/> <a href=\"CppUbuntu.htm\">Ubuntu</a> "+ Version::GetUbuntuVersion()+" ("+Version::GetUbuntuVersionCodename()+")</li>");
-    }
-    #endif
-    if (m_operating_systems.count(TechInfo::OperatingSystem::virtualbox))
-    {
-      v.push_back("  <li><img src=\"PicVirtualBox.png\" alt=\"VirtualBox\"/> <a href=\"CppVirtualBox.htm\">VirtualBox</a> " + Version::GetVirtualBoxVersion() + "</li>");
-    }
-    #ifdef _WIN32
-    if (m_operating_systems.count(TechInfo::OperatingSystem::windows))
-    {
-      v.push_back("  <li><img src=\"PicWindows.png\" alt=\"Windows\"/> <a href=\"CppWindows.htm\">Windows</a> XP</li>");
-    }
-    #endif
-    if (m_operating_systems.count(TechInfo::OperatingSystem::wine))
-    {
-      v.push_back("  <li><img src=\"PicWine.png\" alt=\"Wine\"/> <a href=\"CppWine.htm\">Wine</a> " + Version::GetWineVersion() + "</li>");
-    }
     v.push_back("</ul>");
   }
   //IDE's
@@ -207,25 +159,10 @@ std::vector<std::string> ribi::c2h::TechInfo::ToHtml() const
   {
     v.push_back("<p><a href=\"CppIde.htm\">IDE(s)</a>:</p>");
     v.push_back("<ul>");
-    if (m_ides.count(TechInfo::Ide::command_line))
-    {
-      v.push_back("  <li><img src=\"PicCl.png\" alt=\"Command line\"/> command line</li>");
-    }
-    if (m_ides.count(TechInfo::Ide::cpp_builder))
-    {
-      v.push_back("  <li><img src=\"PicCppBuilder.png\" alt=\"C++ Builder\"/> <a href=\"CppBuilder.htm\">C++ Builder</a> 6.0 Enterprise edition</li>");
-    }
-    #ifndef _WIN32
     if (m_ides.count(TechInfo::Ide::qt_creator))
     {
       v.push_back("  <li><img src=\"PicQtCreator.png\" alt=\"Qt Creator\"/> <a href=\"CppQtCreator.htm\">Qt Creator</a> " + Version::GetQtCreatorVersion() + "</li>");
     }
-    #else
-    if (m_ides.count(TechInfo::Ide::qt_creator))
-    {
-      v.push_back("  <li><img src=\"PicQtCreator.png\" alt=\"Qt Creator\"/> <a href=\"CppQtCreator.htm\">Qt Creator</a> 2.7.2</li>");
-    }
-    #endif
     v.push_back("</ul>");
   }
   //Project types
@@ -267,10 +204,6 @@ std::vector<std::string> ribi::c2h::TechInfo::ToHtml() const
     {
       v.push_back("  <li><a href=\"CppGpp.htm\">G++</a> "+Version::GetGccVersion()+"</li>");
     }
-    if (m_compilers.count(TechInfo::Compiler::bcc32))
-    {
-      v.push_back("  <li>Borland <a href=\"CppBcc32Exe.htm\">BCC32.EXE</a> version 6.0.10.157</li>");
-    }
     v.push_back("</ul>");
   }
   //Library
@@ -278,21 +211,9 @@ std::vector<std::string> ribi::c2h::TechInfo::ToHtml() const
   {
     v.push_back("<p><a href=\"CppLibrary.htm\">Libraries</a> used:</p>");
     v.push_back("<ul>");
-    if (m_libraries.count(TechInfo::Library::big_int))
-    {
-      v.push_back("  <li><img src=\"PicBigInt.png\" alt=\"BigInt\"/> <a href=\"CppBigInt.htm\">BigInteger</a>: version 2010.04.30</li>");
-    }
     if (m_libraries.count(TechInfo::Library::boost))
     {
       v.push_back("  <li><img src=\"PicBoost.png\" alt=\"Boost\"/> <a href=\"CppBoost.htm\">Boost</a>: version "+Version::GetBoostVersion()+"</li>");
-    }
-    if (m_libraries.count(TechInfo::Library::cln))
-    {
-      v.push_back("  <li><img src=\"PicCln.png\" alt=\"CLN\"/> <a href=\"CppCln.htm\">CLN</a>: version 1.3.1</li>");
-    }
-    if (m_libraries.count(TechInfo::Library::libnds))
-    {
-      v.push_back("  <li><img src=\"PicLibnds.png\" alt=\"libnds\"/> <a href=\"CppLibnds.htm\">libnds</a>: version 1.4.7</li>");
     }
     if (m_libraries.count(TechInfo::Library::qt))
     {
@@ -301,10 +222,6 @@ std::vector<std::string> ribi::c2h::TechInfo::ToHtml() const
     if (m_libraries.count(TechInfo::Library::stl))
     {
       v.push_back("  <li><img src=\"PicStl.png\" alt=\"STL\"/> <a href=\"CppStl.htm\">STL</a>: GNU ISO C++ Library, version "+Version::GetStlVersion()+"</li>");
-    }
-    if (m_libraries.count(TechInfo::Library::vcl))
-    {
-      v.push_back("  <li><img src=\"PicVcl.png\" alt=\"VCL\"/> <a href=\"CppVcl.htm\">VCL</a>: supplied with <a href=\"CppBuilder.htm\">C++ Builder</a> 6.0 Enterprise edition");
     }
     if (m_libraries.count(TechInfo::Library::wt))
     {

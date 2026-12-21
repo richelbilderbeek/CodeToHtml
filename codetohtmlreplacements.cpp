@@ -43,10 +43,7 @@ ribi::c2h::Replacements::Replacements(
       for (auto j=replacements.begin();j!=end;++j)
       {
         if (i==j) continue;
-        if ((*i).first == (*j).first)
-        {
-          std::cerr << "Element occurring twice: " << (*i).first << '\n';
-        }
+        if ((*i).first == (*j).first) std::cerr << "Element occurring twice: " << (*i).first << '\n';
       }
     }
   }
@@ -56,19 +53,9 @@ ribi::c2h::Replacements::Replacements(
     ///Check against recurring replacements
     for(const std::pair<std::string,std::string>& p: replacements)
     {
-      if(!(
-        std::search(p.second.begin(),p.second.end(),p.first.begin(),p.first.end())
-        == p.second.end()))
-      {
-        std::cerr << "Recurring replacement detected:";
-        std::cerr << p.first;
-        std::cerr << p.second;
-        std::cerr << "Add $ symbols in the second part, so that the first part is not a subsequence of it";
-      }
 
-      assert(
-        std::search(p.second.begin(),p.second.end(),p.first.begin(),p.first.end())
-        == p.second.end());
+      //If this fails, add $ symbols in the second part, so that the first part is not a subsequence of it
+      assert(std::search(p.second.begin(),p.second.end(),p.first.begin(),p.first.end()) == p.second.end());
     }
   }
 
@@ -81,12 +68,7 @@ ribi::c2h::Replacements::Replacements(
       {
         if (i==j) continue;
         if ((*i).first == "$") continue;
-        if ((*i).first == (*j).first)
-        {
-          std::cerr << "ERROR: duplicate in replacements";
-          std::cerr << "Remove the duplicate from codetohtmlreplacementscpp.cpp or codetohtmlreplacementspro.cpp";
-          std::cerr << (*i).first;
-        }
+        //If this fails, remove the duplicate from codetohtmlreplacementscpp.cpp or codetohtmlreplacementspro.cpp
         assert((*i).first != (*j).first);
       }
     }
@@ -116,14 +98,7 @@ ribi::c2h::Replacements::Replacements(
         const std::string t = (*j).first;
         if (skip.count(t) == 1) continue;
         assert(skip.count(t) == 0);
-        if (s.find(t) != std::string::npos)
-        {
-          std::cerr << "Error: "
-            << s
-            << " is nested by "
-            << t
-            << '\n';
-        }
+        //If this fails, s is nested by t
         assert(s.find(t) == std::string::npos);
       }
     }

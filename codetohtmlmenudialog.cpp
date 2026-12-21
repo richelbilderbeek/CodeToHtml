@@ -104,7 +104,7 @@ int ribi::c2h::CodeToHtmlMenuDialog::ExecuteSpecific(const std::vector<std::stri
   };
   Dialog d;
 
-  try
+  //Will not throw, as both functions are noexcept
   {
     const std::vector<std::string> w = f(&d,source);
     const std::string output_filename = ribi::fileio::FileIo().GetFileBasename(source) + ".htm";
@@ -114,16 +114,6 @@ int ribi::c2h::CodeToHtmlMenuDialog::ExecuteSpecific(const std::vector<std::stri
     std::copy(w.begin(),w.end(),std::ostream_iterator<std::string>(g,"\n"));
     std::cout << "CodeToHtml succeeded" << std::endl;
     return 0;
-  }
-  catch (std::exception& e)
-  {
-    std::cout << e.what() << std::endl;
-    return 2;
-  }
-  catch (...)
-  {
-    std::cout << "Unknown exception thrown" << std::endl;
-    return 3;
   }
 }
 

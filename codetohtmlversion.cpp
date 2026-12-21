@@ -45,6 +45,56 @@ along with this program.If not, see <http://www.gnu.org/licenses/>.
 #include "codetohtml.h"
 #pragma GCC diagnostic pop
 
+std::vector<std::string> ribi::c2h::Version::RunCommand(const std::string& command) noexcept
+{
+  const std::string filename { fileio::FileIo().GetTempFileName() };
+  const std::string cmd { command + " > " + filename + " 2>&1" };
+  const int error = std::system(cmd.c_str());
+  std::vector<std::string> v;
+  if (!error && fileio::FileIo().IsRegularFile(filename)) v = fileio::FileIo().FileToVector(filename);
+  if (fileio::FileIo().IsRegularFile(filename)) fileio::FileIo().DeleteFile(filename);
+  return v;
+}
+
+std::string ribi::c2h::Version::GetKeyValue(
+  const std::vector<std::string>& lines,
+  const std::string& key
+) noexcept
+{
+  for(const std::string& s: lines)
+  {
+    if (s.size() > key.size() && s.substr(0, key.size()) == key)
+    {
+      const std::size_t i = s.find_last_of("=");
+      return s.substr(i + 1);
+    }
+  }
+  return "unknown";
+}
+
+std::string ribi::c2h::Version::GetQtCreatorVersion(const std::vector<std::string>& lines) noexcept
+{
+  for (const std::string& s: lines)
+  {
+    if (s.substr(0,11) == "Qt Creator ") return s.substr(11,5);
+  }
+  return "unknown";
+}
+
+std::string ribi::c2h::Version::GetFirstWord(const std::vector<std::string>& lines) noexcept
+{
+  if (lines.empty() || lines[0].empty()) return "unknown";
+  return lines[0].substr(0, lines[0].find(' '));
+}
+
+std::string ribi::c2h::Version::GetWineVersion(const std::vector<std::string>& lines) noexcept
+{
+  //For example, 'wine-6.0.3'
+  const std::string s = GetFirstWord(lines);
+  if (s.size() <= 5 || s.substr(0, 5) != "wine-") return "unknown";
+  return s.substr(5);
+}
+
 std::string ribi::c2h::Version::GetBoostVersion() noexcept
 {
   std::string s = BOOST_LIB_VERSION;
@@ -62,241 +112,49 @@ std::string ribi::c2h::Version::GetGccVersion() noexcept
     + boost::lexical_cast<std::string>(__GNUC_PATCHLEVEL__);
 }
 
-#ifndef _WIN32
 std::string ribi::c2h::Version::GetLubuntuVersion() noexcept
 {
-  const std::string filename { fileio::FileIo().GetTempFileName() };
-  //Save info to temporary filename
-  {
-    const std::string cmd
-      = "cat /etc/*-release > "
-      + filename;
-    const int error_code = std::system(cmd.c_str());
-    if (error_code) return "unknown";
-  }
-  //Read info to std::vector
-  std::vector<std::string> v;
-  {
-    std::ifstream f(filename.c_str());
-    std::string s;
-    for (int i=0; !f.eof(); ++i)
-    {
-      std::getline(f,s);
-      v.push_back(s);
-    }
-  }
-  //Analyze std::vector
-  for(const std::string& s: v)
-  {
-    if (s.size() > 15
-      && s.substr(0,15)=="DISTRIB_RELEASE")
-    {
-      const int i = s.find_last_of("=");
-      fileio::FileIo().DeleteFile(filename);
-      return s.substr(i+1,s.size()-(i+1));
-    }
-  }
-  return "unknown";
+  return GetUbuntuVersion();
 }
-#endif
 
-#ifndef _WIN32
 std::string ribi::c2h::Version::GetLubuntuVersionCodename() noexcept
 {
-  const std::string filename { fileio::FileIo().GetTempFileName() };
-  //Save info to temporary filename
-  {
-    const std::string cmd
-      = "cat /etc/*-release > "
-      + filename;
-    const int error_code = std::system(cmd.c_str());
-    if (error_code) return "unknown";
-  }
-  //Read info to std::vector
-  std::vector<std::string> v;
-  {
-    std::ifstream f(filename.c_str());
-    std::string s;
-    for (int i=0; !f.eof(); ++i)
-    {
-      std::getline(f,s);
-      v.push_back(s);
-    }
-  }
-  //Analyze std::vector
-  for(const std::string& s: v)
-  {
-    if (s.size() > 16
-      && s.substr(0,16)=="DISTRIB_CODENAME")
-    {
-      const int i = s.find_last_of("=");
-      fileio::FileIo().DeleteFile(filename);
-      return s.substr(i+1,s.size()-(i+1));
-    }
-  }
-  return "unknown";
+  return GetUbuntuVersionCodename();
 }
-#endif
 
 std::string ribi::c2h::Version::GetQtVersion() noexcept
 {
   return QT_VERSION_STR;
 }
 
-#ifndef _WIN32
 std::string ribi::c2h::Version::GetQtCreatorVersion() noexcept
 {
-  const std::string filename { fileio::FileIo().GetTempFileName() };
-  const std::string cmd { "qtcreator -version 2> " + filename };
-  //'2>' denotes -AFAIK- 'Write to file only, no screen output'
-  const int error = std::system(cmd.c_str());
-  if (error)
-  {
-    return "unknown";
-  }
-  assert(error == 0);
-  const std::vector<std::string> v { ribi::fileio::FileIo().FileToVector(filename) };
-
-  fileio::FileIo().DeleteFile(filename);
-
-  const std::size_t sz = v.size();
-  assert(sz > 1);
-  for (std::size_t i=0; i!=sz; ++i)
-  {
-    const std::string& s = v[i];
-    if (s.substr(0,11) == "Qt Creator ")
-    {
-      return s.substr(11,5);
-    }
-  }
-  return "unknown";
+  return GetQtCreatorVersion(RunCommand("qtcreator -version"));
 }
-#endif
 
 std::string ribi::c2h::Version::GetStlVersion() noexcept
 {
   return __VERSION__;
 }
 
-#ifndef _WIN32
 std::string ribi::c2h::Version::GetUbuntuVersion() noexcept
 {
-  const std::string filename { fileio::FileIo().GetTempFileName() };
-  //Save info to temporary filename
-  {
-    const std::string cmd
-      = "cat /etc/*-release > "
-      + filename;
-    const int error_code = std::system(cmd.c_str());
-    if (error_code) return "unknown";
-  }
-  //Read info to std::vector
-  std::vector<std::string> v;
-  {
-    std::ifstream f(filename.c_str());
-    std::string s;
-    for (int i=0; !f.eof(); ++i)
-    {
-      std::getline(f,s);
-      v.push_back(s);
-    }
-  }
-  //Analyze std::vector
-  for(const std::string& s: v)
-  {
-    if (s.size() > 15
-      && s.substr(0,15)=="DISTRIB_RELEASE")
-    {
-      const int i = s.find_last_of("=");
-      fileio::FileIo().DeleteFile(filename);
-      return s.substr(i+1,s.size()-(i+1));
-    }
-  }
-  return "unknown";
+  return GetKeyValue(RunCommand("cat /etc/*-release"), "DISTRIB_RELEASE");
 }
-#endif
 
-#ifndef _WIN32
 std::string ribi::c2h::Version::GetUbuntuVersionCodename() noexcept
 {
-  const std::string filename { fileio::FileIo().GetTempFileName() };
-  //Save info to temporary filename
-  {
-    const std::string cmd = "cat /etc/*-release > " + filename;
-    const int error_code = std::system(cmd.c_str());
-    if (error_code) return "unknown";
-  }
-  //Read info to std::vector
-  std::vector<std::string> v;
-  {
-    std::ifstream f(filename.c_str());
-    std::string s;
-    for (int i=0; !f.eof(); ++i)
-    {
-      std::getline(f,s);
-      v.push_back(s);
-    }
-  }
-  //Analyze std::vector
-  for(const std::string& s: v)
-  {
-    if (s.size() > 16
-      && s.substr(0,16)=="DISTRIB_CODENAME")
-    {
-      const int i = s.find_last_of("=");
-      fileio::FileIo().DeleteFile(filename);
-      return s.substr(i+1,s.size()-(i+1));
-    }
-  }
-  return "unknown";
+  return GetKeyValue(RunCommand("cat /etc/*-release"), "DISTRIB_CODENAME");
 }
-#endif
 
 std::string ribi::c2h::Version::GetVirtualBoxVersion() noexcept
 {
-  const std::string filename { fileio::FileIo().GetTempFileName() };
-  //Save info to temporary file
-  {
-    const std::string cmd
-      = "vboxmanage --version > "
-      + filename;
-    const int error_code = std::system(cmd.c_str());
-    if (error_code) return "unknown";
-  }
-  {
-    std::ifstream f(filename.c_str());
-    std::string version;
-    f >> version;
-    //Delete temporary file
-    fileio::FileIo().DeleteFile(filename);
-    return version;
-  }
-  return "unknown";
+  return GetFirstWord(RunCommand("vboxmanage --version"));
 }
 
 std::string ribi::c2h::Version::GetWineVersion() noexcept
 {
-  const std::string filename { fileio::FileIo().GetTempFileName() };
-  //Save info to temporary file
-  {
-    const std::string cmd
-      = "wine --version > "
-      + filename;
-    const int error_code = std::system(cmd.c_str());
-    if (error_code) return "unknown";
-  }
-  {
-    std::ifstream f(filename.c_str());
-    std::string version;
-    //Reads wine-x.y.z
-    f >> version;
-    //Remove 'wine-' prefix
-    version = version.substr(5,version.size() - 5);
-    //Delete temporary file
-    fileio::FileIo().DeleteFile(filename);
-    return version;
-  }
-  return "unknown";
+  return GetWineVersion(RunCommand("wine --version"));
 }
 
 std::string ribi::c2h::Version::GetWtVersion() noexcept

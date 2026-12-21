@@ -43,11 +43,12 @@ std::string ribi::c2h::SnippetTypes::SnippetTypeToStr(const SnippetType t) noexc
   switch (t)
   {
     case SnippetType::cpp: return "cpp";
-    case SnippetType::text: return "text";
+    case SnippetType::text:
     case SnippetType::n_snippets:
-      assert(false);
+      break;
   }
-  assert(false);
+  assert(t == SnippetType::text);
+  return "text";
 }
 
 std::vector<ribi::c2h::SnippetType> ribi::c2h::SnippetTypes::GetAllSnippetTypes() noexcept

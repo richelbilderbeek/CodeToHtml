@@ -34,10 +34,9 @@ std::string ribi::c2h::Header::CreateFilename(
   {
     switch (page_type)
     {
-      case HeaderType::cpp:   return "Cpp.htm";
+      case HeaderType::cpp: break;
     }
-    assert(!"Should not get here");
-    throw std::logic_error("ribi::c2h::Header::CreateFilename");
+    return "Cpp.htm";
   }
   else
   {
@@ -54,11 +53,9 @@ std::string ribi::c2h::Header::CreateTitle(
   {
     switch (page_type)
     {
-      case HeaderType::cpp:
-        return filename;
+      case HeaderType::cpp: break;
     }
-    assert(!"Should not get here");
-    throw std::logic_error("ribi::c2h::Header::CreateTitle");
+    return filename;
   }
   else
   {

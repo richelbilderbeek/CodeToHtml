@@ -19590,7 +19590,7 @@ void ribi::c2h::Info::TestIfAllCreatedPagesAreValid() noexcept
   const c2h::Info t;
   #ifndef _WIN32
   const std::map<std::string,std::vector<std::string> >& m = t.m_page_info;
-  for (const std::pair<std::string,std::vector<std::string> >& p: m)
+  for (const auto& p: m)
   {
     std::vector<std::string> v;
 
@@ -19611,16 +19611,10 @@ void ribi::c2h::Info::TestIfAllCreatedPagesAreValid() noexcept
     }
 
     assert(IsTidyInstalled());
-    if(!IsCleanHtml(v))
-    {
-      if (p.first == "ZZZ_I_MUST_FAIL") continue;
-
-      std::cerr << "ERROR: invalid HTML in the following c2h::info page";
-      std::cerr << p.first;
-      std::cerr << "SOLUTION: Clean HTML in ribi::c2h::Info::CreatePageInfo";
-
-    }
-    assert(IsCleanHtml(v) && p.first != "ZZZ_I_MUST_FAIL");
+    //The page ZZZ_I_MUST_FAIL has incorrect HTML on purpose,
+    //all other pages must have clean HTML.
+    //If this fails, clean the HTML of that page in ribi::c2h::Info::CreatePageInfo
+    assert(IsCleanHtml(v) == (p.first != "ZZZ_I_MUST_FAIL"));
   }
   #endif
   assert(!t.ToHtml("").empty());
