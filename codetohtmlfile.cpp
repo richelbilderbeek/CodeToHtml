@@ -103,6 +103,7 @@ std::vector<std::string> ribi::c2h::File::CreateHtml(
     v.push_back("<table summary=\"" + filename + "\" border = \"1\"><tr><td><code>");
 
     //Add the HTMLified content
+    const auto n_lines_before_code = v.size();
     {
       assert(fileio::FileIo().IsRegularFile(filename));
       auto lines_text = fileio::FileIo().FileToVector(filename);
@@ -118,6 +119,9 @@ std::vector<std::string> ribi::c2h::File::CreateHtml(
     //Remove empty lines
     while (v.back() == "<br/>") v.pop_back();
     assert(v.back()!="<br/>");
+
+    //An empty file has no code: put a space there, as an empty <code> is not clean HTML
+    if (n_lines_before_code == v.size()) v.push_back("&nbsp;");
 
     //Add end of code and and end of page
     v.push_back("</code></td></tr></table>");

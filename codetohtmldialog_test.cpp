@@ -145,7 +145,7 @@ BOOST_AUTO_TEST_CASE(c2h_dialog)
 
 BOOST_AUTO_TEST_CASE(c2h_dialog_convert_folder)
 {
-  #ifdef FIX_ISSUE_1
+  #ifndef _WIN32
   if (IsTidyInstalled())
   {
     const std::string path = "../CodeToHtml";
@@ -153,16 +153,8 @@ BOOST_AUTO_TEST_CASE(c2h_dialog_convert_folder)
     {
       std::vector<std::string> v;
       {
-        //const auto w = Header::ToHtml(HeaderType::cpp,path);
-        //std::copy(std::begin(w),std::end(w),std::back_inserter(v));
-      }
-      {
-        const auto w = d.FolderToHtml(path);
+        const auto w = Dialog().FolderToHtml(path);
         std::copy(std::begin(w),std::end(w),std::back_inserter(v));
-      }
-      {
-        //const auto w = Footer::ToHtml(FooterType::cpp);
-        //std::copy(std::begin(w),std::end(w),std::back_inserter(v));
       }
       if (!IsCleanHtml(v))
       {
@@ -180,5 +172,5 @@ BOOST_AUTO_TEST_CASE(c2h_dialog_convert_folder)
   {
     std::clog << "WARNING: 'tidy' not found, check if CodeToHtml generates clean HTML code is skipped";
   }
-  #endif // FIX_ISSUE_1
+  #endif
 }
